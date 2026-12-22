@@ -1,0 +1,20 @@
+@if (isLoggedIn()) {
+  <nav class="cool-navbar">
+    <a class="navbar-brand" routerLink="/monitoring">
+      <i class="fa-solid fa-chart-pie" aria-hidden="true"></i> LMS Monitoring
+    </a>
+
+    <div class="navbar-right">
+      <!-- na telefonu ostaje samo dugme za odjavu -->
+      <span class="navbar-user">Ulogovan kao: <span class="text-profesor">{{ email() }}</span></span>
+      <button type="button" class="btn-logout" (click)="odjaviSe()">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        <span class="btn-text">Odjavi se</span>
+      </button>
+    </div>
+  </nav>
+}
+
+<main [class.page-container]="isLoggedIn()">
+  <router-outlet></router-outlet>
+</main>

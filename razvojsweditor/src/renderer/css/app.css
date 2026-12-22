@@ -1,0 +1,625 @@
+/* ============================================================================
+   app.css — izgled aplikacije: raspored VS Code-a + boje teme "Gruvbox"
+   ============================================================================
+   Sve boje su CSS promenljive (--ime) na jednom mestu. Ista paleta se koristi
+   i za Monaco temu (js/editor/theme.js), pa editor i okvir izgledaju kao celina.
+   Gruvbox (github.com/morhetz/gruvbox) je poznata tamna tema za editore.
+   ========================================================================= */
+
+:root {
+  /* Pozadine (od najtamnije) */
+  --bg-hard: #1d2021;
+  --bg: #282828;
+  --bg-soft: #32302f;
+  --bg1: #3c3836;
+  --bg2: #504945;
+  --bg3: #665c54;
+  /* Tekst (od najsvetlijeg) */
+  --fg: #ebdbb2;
+  --fg2: #d5c4a1;
+  --fg3: #bdae93;
+  --fg4: #a89984;
+  --gray: #928374;
+  /* Akcentne boje */
+  --red: #fb4934;
+  --green: #b8bb26;
+  --yellow: #fabd2f;
+  --blue: #83a598;
+  --purple: #d3869b;
+  --aqua: #8ec07c;
+  --orange: #fe8019;
+
+  --border: #3c3836;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, Ubuntu, 'Noto Sans', sans-serif;
+  --font-code: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, 'DejaVu Sans Mono', monospace;
+
+  /* Dimenzije koje menja korisnik (prevlačenjem) — vidi js/ui/layout.js */
+  --sidebar-width: 250px;
+  --panel-height: 220px;
+}
+
+/* ---- Codicon ikonice --------------------------------------------------------
+   Monaco sa sobom donosi font "codicon" (iste ikonice kao VS Code). Monaco ga
+   registruje tek kad se učita, pa font i kodove ikonica koje koristimo
+   navodimo i ovde — ikonice su vidljive odmah, i pre nego što se Monaco učita. */
+@font-face {
+  font-family: 'codicon';
+  src: url('../../../node_modules/monaco-editor/min/vs/base/browser/ui/codicons/codicon/codicon.ttf') format('truetype');
+}
+.codicon {
+  font: normal normal normal 16px/1 codicon;
+  display: inline-block;
+  text-decoration: none;
+  text-rendering: auto;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.codicon-files::before { content: '\eaf0'; }
+.codicon-play::before { content: '\eb2c'; }
+.codicon-warning::before { content: '\ea6c'; }
+.codicon-error::before { content: '\ea87'; }
+.codicon-info::before { content: '\ea74'; }
+.codicon-screen-full::before { content: '\eb4c'; }
+.codicon-keyboard::before { content: '\ea65'; }
+.codicon-new-file::before { content: '\ea7f'; }
+.codicon-folder-opened::before { content: '\eaf7'; }
+.codicon-folder::before { content: '\ea83'; }
+.codicon-refresh::before { content: '\eb37'; }
+.codicon-collapse-all::before { content: '\eac5'; }
+.codicon-debug-stop::before { content: '\ead7'; }
+.codicon-clear-all::before { content: '\eabf'; }
+.codicon-close::before { content: '\ea76'; }
+.codicon-chevron-right::before { content: '\eab6'; }
+.codicon-chevron-down::before { content: '\eab4'; }
+.codicon-file::before { content: '\ea7b'; }
+.codicon-file-code::before { content: '\eae9'; }
+.codicon-circle-filled::before { content: '\ea71'; }
+.codicon-sync::before { content: '\ea77'; }
+.codicon-check::before { content: '\eab2'; }
+.codicon-pass::before { content: '\eba4'; }
+
+/* ---- Osnova -------------------------------------------------------------------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-hard);
+  color: var(--fg);
+  font: 13px/1.4 var(--font-ui);
+  user-select: none; /* kao u desktop aplikacijama: UI se ne selektuje mišem */
+}
+button { font: inherit; color: inherit; }
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 5px;
+  border: 1px solid var(--bg3);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg1);
+  color: var(--fg);
+  font: 12px/1.6 var(--font-code);
+  text-align: center;
+}
+[hidden] { display: none !important; }
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg4);
+  cursor: pointer;
+}
+.icon-button:hover:not(:disabled) { background: var(--bg1); color: var(--fg); }
+.icon-button:disabled { opacity: 0.35; cursor: default; }
+.icon-button.run { color: var(--green); }
+.icon-button.stop:not(:disabled) { color: var(--red); }
+.text-button {
+  border: 1px solid var(--bg2);
+  border-radius: 4px;
+  background: var(--bg1);
+  color: var(--fg3);
+  font-size: 11px;
+  padding: 1px 8px;
+  cursor: pointer;
+}
+.text-button:disabled { opacity: 0.4; cursor: default; }
+
+/* ---- Glavni raspored ------------------------------------------------------------ */
+.app { flex: 1; display: flex; min-height: 0; }
+.app.sidebar-hidden .sidebar,
+.app.sidebar-hidden #sidebar-resizer { display: none; }
+
+.activity-bar {
+  width: 48px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  background: var(--bg-hard);
+  border-right: 1px solid var(--border);
+}
+.activity-item {
+  position: relative;
+  width: 48px;
+  height: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--gray);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.activity-item .codicon { font-size: 24px; }
+.activity-item:hover, .activity-item.active { color: var(--fg); }
+.activity-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--yellow);
+}
+.activity-spacer { flex: 1; }
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-hard);
+}
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+  padding: 0 8px 0 20px;
+}
+.sidebar-title { font-size: 11px; letter-spacing: 0.6px; color: var(--fg4); }
+.sidebar-actions { display: flex; gap: 2px; }
+.explorer-root-name {
+  padding: 3px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--fg3);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.explorer-tree { flex: 1; overflow: auto; padding-bottom: 12px; }
+
+.resizer { flex: none; background: transparent; transition: background 0.15s; }
+.resizer:hover, .resizer.dragging { background: var(--bg3); }
+.resizer-vertical { width: 4px; cursor: col-resize; }
+.resizer-horizontal { height: 4px; cursor: row-resize; }
+
+.workbench {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+.workbench.panel-hidden .panel,
+.workbench.panel-hidden #panel-resizer { display: none; }
+
+/* ---- Tabovi ---------------------------------------------------------------------- */
+.tabs {
+  height: 35px;
+  flex: none;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--bg-hard);
+  scrollbar-width: thin;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  padding: 0 6px 0 12px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-hard);
+  color: var(--fg4);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover { background: var(--bg-soft); }
+.tab.active { background: var(--bg); color: var(--fg); }
+.tab.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--yellow);
+}
+.tab-icon { color: var(--orange); font-size: 14px; }
+.tab-label { overflow: hidden; text-overflow: ellipsis; }
+.tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--fg4);
+  visibility: hidden;
+}
+.tab-close .codicon { font-size: 14px; }
+.tab:hover .tab-close, .tab.active .tab-close, .tab.dirty .tab-close { visibility: visible; }
+.tab-close:hover { background: var(--bg2); color: var(--fg); }
+/* Nesačuvan fajl: tačkica umesto X (kao u VS Code-u); na hover ponovo X */
+.tab.dirty .tab-close .codicon::before { content: '\ea71'; }
+.tab.dirty .tab-close:hover .codicon::before { content: '\ea76'; }
+
+/* ---- Editor i preklapanja ----------------------------------------------------------- */
+.editor-area { position: relative; flex: 1; min-height: 0; }
+.editor { position: absolute; inset: 0; }
+
+.welcome, .loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  z-index: 5;
+}
+.welcome-inner { max-width: 760px; padding: 24px; }
+.welcome-logo { font: 700 56px/1 var(--font-code); letter-spacing: -1px; }
+.logo-accent { color: var(--green); }
+.logo-kod { color: var(--yellow); }
+.welcome-subtitle { margin: 8px 0 28px; color: var(--fg4); font-size: 16px; }
+.welcome-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.welcome h3 { margin: 0 0 10px; color: var(--fg2); font-size: 14px; font-weight: 600; }
+.welcome ul { margin: 0; padding-left: 18px; color: var(--fg3); }
+.welcome li { margin: 7px 0; }
+
+.loading-inner { text-align: center; color: var(--fg4); max-width: 640px; padding: 24px; }
+.loading.error .loading-inner { color: var(--fg); text-align: left; user-select: text; }
+.loading.error .spinner { display: none; }
+.loading pre {
+  margin: 12px 0 0;
+  padding: 10px;
+  background: var(--bg-hard);
+  border-left: 3px solid var(--red);
+  white-space: pre-wrap;
+  font: 12px/1.5 var(--font-code);
+}
+.spinner {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 12px;
+  border: 3px solid var(--bg2);
+  border-top-color: var(--yellow);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 1s linear infinite; }
+
+/* ---- Donji panel ------------------------------------------------------------------------- */
+.panel {
+  height: var(--panel-height);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-hard);
+  border-top: 1px solid var(--border);
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  flex: none;
+  padding: 0 8px 0 12px;
+}
+.panel-tabs { display: flex; gap: 18px; height: 100%; }
+.panel-tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: var(--gray);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+.panel-tab:hover, .panel-tab.active { color: var(--fg); }
+.panel-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1px;
+  background: var(--fg);
+}
+.badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--bg2);
+  color: var(--fg);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+.panel-actions { display: flex; gap: 2px; }
+.panel-view { flex: 1; min-height: 0; overflow: auto; }
+
+/* Problemi */
+.problems-view { padding: 2px 0 8px; user-select: text; }
+.problems-empty { padding: 8px 20px; color: var(--gray); }
+.problem-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  color: var(--fg2);
+  font-weight: 600;
+}
+.problem-file .count { color: var(--gray); font-weight: 400; }
+.problem {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 12px 2px 30px;
+  cursor: pointer;
+}
+.problem:hover { background: var(--bg-soft); }
+.problem .codicon { flex: none; font-size: 14px; position: relative; top: 2px; }
+.problem .message { color: var(--fg2); }
+.problem .source {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  background: var(--bg1);
+  color: var(--fg4);
+}
+.problem .source.javac { background: #3f3a2b; color: var(--yellow); }
+.problem .pos { flex: none; color: var(--gray); font-size: 12px; }
+.sev-error { color: var(--red); }
+.sev-warning { color: var(--yellow); }
+.sev-info { color: var(--blue); }
+
+/* Izlaz */
+.output-view { display: flex; flex-direction: column; overflow: hidden; }
+.output-log {
+  flex: 1;
+  margin: 0;
+  padding: 6px 12px;
+  overflow: auto;
+  color: var(--fg2);
+  font: 13px/1.45 var(--font-code);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+.out-stderr { color: var(--red); }
+.out-system { color: var(--gray); }
+.out-command { color: var(--aqua); }
+.out-success { color: var(--green); }
+.out-warning { color: var(--yellow); }
+.out-error { color: var(--red); font-weight: 600; }
+.out-stdin { color: var(--blue); }
+.stdin-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 4px 10px;
+  border-top: 1px solid var(--border);
+}
+.stdin-prompt { color: var(--blue); font: 12px var(--font-code); }
+.stdin-bar input {
+  flex: 1;
+  padding: 3px 6px;
+  border: 1px solid var(--bg2);
+  border-radius: 3px;
+  outline: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px var(--font-code);
+}
+.stdin-bar input:focus { border-color: var(--blue); }
+.stdin-bar input:disabled { opacity: 0.5; }
+
+/* ---- Statusna traka ------------------------------------------------------------------------- */
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  height: 24px;
+  flex: none;
+  background: var(--bg1);
+  color: var(--fg3);
+  font-size: 12px;
+}
+.statusbar-left, .statusbar-right { display: flex; align-items: stretch; min-width: 0; }
+.sb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 9px;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+button.sb-item { cursor: pointer; }
+button.sb-item:hover { background: var(--bg2); color: var(--fg); }
+.sb-item .codicon { font-size: 14px; }
+.sb-javac.ok { color: var(--green); }
+.sb-javac.missing { color: var(--yellow); }
+.sb-run { color: var(--aqua); }
+
+/* ---- Explorer stablo ---------------------------------------------------------------------- */
+.tree-row {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding-right: 8px;
+  color: var(--fg3);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tree-row:hover { background: var(--bg-soft); }
+.tree-row.active { background: var(--bg1); color: var(--fg); }
+.tree-row.selected { background: var(--bg-soft); color: var(--fg); }
+.tree-row .twistie { width: 16px; flex: none; color: var(--fg4); }
+.tree-row .twistie .codicon { font-size: 14px; }
+.tree-row .kind { margin-right: 5px; font-size: 15px; }
+.tree-row .kind.folder { color: var(--yellow); }
+.tree-row .kind.java { color: var(--orange); }
+.tree-row .kind.file { color: var(--fg4); }
+.tree-row .name { overflow: hidden; text-overflow: ellipsis; }
+.tree-row.dirty .name::after { content: ' ●'; color: var(--fg4); }
+.tree-message { padding: 4px 20px; color: var(--gray); }
+
+/* ---- Obaveštenja (toast) ------------------------------------------------------------------------ */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1001;
+}
+.toast {
+  min-width: 280px;
+  max-width: 480px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--blue);
+  border-radius: 4px;
+  background: var(--bg1);
+  color: var(--fg);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  user-select: text;
+  white-space: pre-wrap;
+}
+.toast.error { border-left-color: var(--red); }
+.toast.warning { border-left-color: var(--yellow); }
+.toast.success { border-left-color: var(--green); }
+
+/* Tanje trake za skrolovanje, usklađene sa temom */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(102, 92, 84, 0.6); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(124, 111, 100, 0.8); }
+::-webkit-scrollbar-track { background: transparent; }
+.comment-glyph {
+  width: 11px !important; height: 11px; margin: 4px 0 0 6px;
+  border-radius: 2px; background: #83a598;
+  box-shadow: 0 0 4px rgba(131, 165, 152, .8);
+}
+
+
+/* React LMS prikazi (predaje i TODO) */
+.react-workspace { flex: 1; min-width: 0; min-height: 0; overflow: auto; background: #1d2021; color: #ebdbb2; }
+.react-workspace[hidden] { display: none !important; }
+.react-lms { min-height: 100%; font-family: inherit; }
+.react-lms-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:14px 22px; border-bottom:1px solid #504945; background:#282828; }
+.react-lms-header strong { display:block; color:#5b5fd6; font-size:16px; }
+.react-lms-header span { color:#a89984; font-size:12px; }
+.react-nav { display:flex; gap:8px; }
+.react-nav button,.react-lms button { border:1px solid #504945; background:#282828; color:#ebdbb2; border-radius:5px; padding:8px 12px; cursor:pointer; }
+.react-nav button.active,.react-lms button:hover { border-color:#83a598; color:#83a598; }
+.react-lms button:disabled { opacity:.5; cursor:not-allowed; }
+.react-page { padding:22px; }
+.page-heading,.detail-title { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.page-heading h2,.detail-title h3 { margin:0 0 5px; color:#5b5fd6; }
+.page-heading p { margin:0 0 16px; color:#a89984; }
+.filter-row { display:flex; gap:10px; margin:18px 0 12px; flex-wrap:wrap; }
+.filter-row input,.filter-row select { background:#282828; color:#ebdbb2; border:1px solid #504945; border-radius:5px; padding:10px; }
+.filter-row input { flex:1 1 220px; min-width:160px; }
+.filter-row select { flex:1 1 130px; min-width:0; }
+.selection-summary { display:flex; justify-content:space-between; align-items:center; color:#a89984; margin:10px 0; }
+.table-wrap { overflow:auto; border:1px solid #504945; border-radius:6px; }
+.react-lms table { width:100%; border-collapse:collapse; min-width:850px; }
+.react-lms th,.react-lms td { padding:10px; border-bottom:1px solid #3c3836; text-align:left; font-size:13px; }
+.react-lms th { color:#83a598; background:#282828; position:sticky; top:0; }
+.status { display:inline-block; padding:4px 7px; border-radius:12px; font-size:11px; }
+.status.reviewed { background:#3c4530; color:#b8bb26; }.status.pending { background:#493d2c; color:#fabd2f; }
+.link-button { padding:4px 7px !important; color:#83a598 !important; }
+.detail-panel { margin-top:18px; padding:16px; background:#282828; border:1px solid #504945; border-radius:6px; }
+.comment-list,.todo-list { list-style:none; padding:0; margin:12px 0; }
+.comment-list li { padding:10px 0; border-bottom:1px solid #504945; }.comment-list p { margin:5px 0; }.comment-list small { color:#a89984; }
+.todo-list li { margin:8px 0; }.todo-list button { width:100%; display:flex; align-items:center; gap:12px; text-align:left; }
+.todo-kind { color:#fabd2f; font-weight:bold; min-width:55px; }.todo-list small { margin-left:auto; color:#a89984; }
+.error-message { color:#fb4934; padding:10px; }.empty-state { color:#a89984; padding:20px; }
+.editor-hint { color:#a89984; }
+
+.os-account-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 16px; color:#a89984; font-size:12px; }.os-account-row strong { color:#ebdbb2; }
+
+.comment-line-link { color:#83a598 !important; padding:3px 0 !important; border:0 !important; background:transparent !important; }
+.grading-panel { margin-top:16px; padding-top:14px; border-top:1px solid #504945; }
+.grading-panel h4 { margin:0 0 10px; color:#83a598; }
+.grading-row { display:flex; gap:8px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+.grading-row input { background:#1d2021; color:#ebdbb2; border:1px solid #504945; border-radius:5px; padding:8px; }
+.grading-row label { color:#a89984; font-size:13px; }
+.action-msg { color:#b8bb26; font-size:13px; margin-top:8px; }
+
+/* ---- TODO isticanje u editoru (bonus) ------------------------------------ */
+.komentar-popup {
+  position: absolute; top: 48px; right: 24px; z-index: 60; width: 320px;
+  background: #1d2021; border: 1px solid #665c54; border-radius: 8px;
+  padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.5);
+  color: #ebdbb2; font-size: 13px;
+}
+.komentar-popup .kp-head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 6px; }
+.komentar-popup .kp-close { background: none; border: none; color: #a89984; cursor: pointer; font-size: 16px; padding: 0 4px; }
+.komentar-popup .kp-body { white-space: pre-wrap; margin-bottom: 8px; }
+.komentar-popup .kp-actions { display: flex; gap: 10px; }
+
+.commented-line { background: rgba(131, 165, 152, 0.13); box-shadow: inset 3px 0 0 #83a598; }
+.todo-line { background: rgba(250, 189, 47, 0.16); box-shadow: inset 3px 0 0 #fabd2f; }
+.todo-line.todo-block { background: rgba(250, 189, 47, 0.24); }
+.todo-glyph { width: 11px !important; height: 11px; margin: 5px 0 0 4px; border-radius: 2px; }
+.todo-glyph-todo { background: #fabd2f; box-shadow: 0 0 4px #fabd2f; }
+
+/* ---- Tajmer preostalog vremena (bonus) ----------------------------------- */
+#sb-timer { color: var(--yellow); font-variant-numeric: tabular-nums; }
+#sb-timer.urgent { color: var(--red); animation: sb-blink 1s steps(2) infinite; }
+@keyframes sb-blink { 50% { opacity: 0.35; } }
+
+/* ---- Traka "Završi pregled" (read-only mod za ocenjivanje) ----------------- */
+.pregled-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 12px; background: #3c3836; border-bottom: 1px solid #504945;
+  font-size: 12px; color: #fabd2f; flex: none;
+}
+.pregled-bar[hidden] { display: none; }
+.pregled-label { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Nastavnik: radni prostor bez Explorer sidebara i Run dugmeta.
+   Activity bar ostaje — treba mu "Nazad na Dashboard" i prečice.
+   Editor se otvara samo read-only kroz pregled rešenja. */
+#app-container.nastavnik:not(.pregled) #sidebar,
+#app-container.nastavnik:not(.pregled) #sidebar-resizer,
+#app-container.nastavnik #act-explorer,
+#app-container.nastavnik #act-run { display: none !important; }

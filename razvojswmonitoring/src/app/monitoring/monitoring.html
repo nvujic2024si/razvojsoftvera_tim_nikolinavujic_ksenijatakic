@@ -1,0 +1,198 @@
+<!-- HEADER -->
+<div class="monitoring-header">
+  <div>
+    <h1 class="monitoring-title">
+      <i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Monitoring
+    </h1>
+
+    @if (podaci(); as p) {
+      <div class="header-info">
+        <div class="y2k-badge">
+          <i class="fa-solid fa-door-open" aria-hidden="true"></i> Učionica {{ p.ucionica }}
+          <span class="separator">|</span>
+          <i class="fa-regular fa-clock" aria-hidden="true"></i>
+          {{ p.vremePocetka | date:'dd.MM.yyyy HH:mm' }} – {{ p.vremeZavrsetka | date:'HH:mm' }}
+        </div>
+
+        <div class="termin-status">
+          @switch (statusTermina()) {
+            @case ('U_TOKU') { <span class="badge-custom status-izrada"><i class="fa-solid fa-circle fa-beat-fade" aria-hidden="true"></i> U toku</span> }
+            @case ('PREDSTOJECI') { <span class="badge-custom status-nije">Predstojeći</span> }
+            @case ('ZAVRSEN') { <span class="badge-custom status-predat">Završen</span> }
+          }
+          <span class="odbrojavanje">{{ odbrojavanje() }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="termin-selector">
+    <label for="termin" class="selector-label">Izaberi termin:</label>
+    <select id="termin" class="cool-select" (change)="izaberiTermin($event)" [disabled]="sviTermini().length === 0">
+      @if (terminId() === null) {
+        <option value="" selected disabled>Izaberi termin...</option>
+      }
+      @for (g of grupeTermina(); track g.naslov) {
+        <optgroup [label]="g.naslov">
+          @for (t of g.termini; track t.terminId) {
+            <option [value]="t.terminId" [selected]="t.terminId === terminId()">{{ oznakaTermina(t) }}</option>
+          }
+        </optgroup>
+      }
+    </select>
+  </div>
+</div>
+
+@if (greska()) {
+  <div class="alert-y2k velika" role="alert">
+    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ greska() }}
+  </div>
+} @else if (terminiUcitani() && sviTermini().length === 0) {
+  <div class="prazno">
+    <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+    <p>Još nema nijednog termina. Termini se prave u editoru (Organizacija).</p>
+  </div>
+} @else if (ucitavanje() && !podaci()) {
+  <div class="ucitavanje">
+    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+    <p>Učitavanje podataka...</p>
+  </div>
+} @else if (podaci(); as p) {
+
+  <!-- status osvežavanja -->
+  <div class="osvezavanje" aria-live="polite">
+    <span class="zivo" [class.prekid]="nemaVeze()"></span>
+    @if (nemaVeze()) {
+      Nema veze sa serverom. Prikazani su poslednji poznati podaci, pokušavam ponovo...
+    } @else {
+      Automatsko osvežavanje (na {{ pollingSekundi }} s) · poslednje u {{ poslednjeOsvezavanje() | date:'HH:mm:ss' }}
+    }
+    <button type="button" class="btn-ghost mali" (click)="osvezi()">
+      <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Osveži
+    </button>
+  </div>
+
+  <!-- KARTICE -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <i class="fa-solid fa-users stat-icon" aria-hidden="true"></i>
+      <h2>Prijavljeni</h2>
+      <p class="stat-broj">{{ p.ukupnoPrijavljenih }}</p>
+    </div>
+
+    <div class="stat-card">
+      <i class="fa-solid fa-download stat-icon" aria-hidden="true"></i>
+      <h2>Preuzeli</h2>
+      <p class="stat-broj">{{ p.ukupnoPreuzeto }}<span class="stat-od"> / {{ p.ukupnoPrijavljenih }}</span></p>
+    </div>
+
+    <div class="stat-card">
+      <i class="fa-solid fa-cloud-arrow-up stat-icon" aria-hidden="true"></i>
+      <h2>Predali</h2>
+      <p class="stat-broj">{{ p.ukupnoPredato }}<span class="stat-od"> / {{ p.ukupnoPrijavljenih }}</span></p>
+    </div>
+
+    <div class="stat-card">
+      <i class="fa-solid fa-stopwatch stat-icon" aria-hidden="true"></i>
+      <h2>Prosečno vreme izrade</h2>
+      <p class="stat-broj">{{ p.prosecnoVremeIzradeMinuta | trajanje }}</p>
+    </div>
+  </div>
+
+  <!-- NAPREDAK -->
+  @if (brojevi(); as b) {
+    <div class="napredak" role="img"
+         [attr.aria-label]="'Predato ' + p.ukupnoPredato + ', u izradi ' + b.uIzradi + ', nije preuzelo ' + b.nijePreuzelo">
+      <div class="deo predat" [style.width.%]="b.predatoProc"></div>
+      <div class="deo izrada" [style.width.%]="b.uIzradiProc"></div>
+      <div class="deo nije" [style.width.%]="b.nijePreuzeloProc"></div>
+    </div>
+    <div class="legenda">
+      <span><i class="tacka predat"></i> predat rad {{ p.ukupnoPredato }}</span>
+      <span><i class="tacka izrada"></i> u izradi {{ b.uIzradi }}</span>
+      <span><i class="tacka nije"></i> nije preuzelo {{ b.nijePreuzelo }}</span>
+    </div>
+  }
+
+  <!-- FILTERI I PRETRAGA -->
+  <div class="toolbar">
+    <div class="filteri" role="group" aria-label="Filter po statusu">
+      @for (f of filteri; track f.vrednost) {
+        <button type="button" class="chip" [class.aktivan]="filter() === f.vrednost"
+                [attr.aria-pressed]="filter() === f.vrednost" (click)="filter.set(f.vrednost)">
+          {{ f.labela }} <span class="chip-broj">{{ brojPoFilteru(f.vrednost) }}</span>
+        </button>
+      }
+    </div>
+    <input type="search" class="y2k-input pretraga" placeholder="Pretraga: ime, prezime, indeks, grupa"
+           aria-label="Pretraga studenata" [value]="pretraga()" (input)="postaviPretragu($event)">
+  </div>
+
+  @if (p.studenti.length === 0) {
+    <div class="prazno">
+      <i class="fa-solid fa-ghost" aria-hidden="true"></i>
+      <p>Nema prijavljenih studenata za ovaj termin.</p>
+    </div>
+  } @else if (prikazani().length === 0) {
+    <div class="prazno">
+      <i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>
+      <p>Nijedan student ne odgovara filteru.</p>
+    </div>
+  } @else {
+
+    <!-- TABELA (tablet i računar) -->
+    <div class="glass-table-wrapper desktop-only">
+      <table class="glass-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Indeks</th>
+            <th>Grupa</th>
+            <th>Status</th>
+            <th>Preuzeo</th>
+            <th>Predao</th>
+            <th>Vreme izrade</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of prikazani(); track s.student.korisnikId) {
+            <tr [class.promenjen]="promenjeni().has(s.student.korisnikId)">
+              <td>
+                <i class="fa-solid fa-user-astronaut ikona-studenta" aria-hidden="true"></i>
+                <span class="ime">{{ s.student.ime }} {{ s.student.prezime }}</span>
+              </td>
+              <td>{{ s.student.brojIndeksa }}</td>
+              <td>{{ s.grupa }}</td>
+              <td><app-status-badge [status]="s.status" /></td>
+              <td>{{ s.vremePreuzimanja ? (s.vremePreuzimanja | date:'HH:mm:ss') : '—' }}</td>
+              <td>{{ s.vremePredaje ? (s.vremePredaje | date:'HH:mm:ss') : '—' }}</td>
+              <td>{{ vremeIzrade(s) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- KARTICE (telefon) -->
+    <div class="student-lista mobile-only">
+      @for (s of prikazani(); track s.student.korisnikId) {
+        <div class="student-kartica" [class.promenjen]="promenjeni().has(s.student.korisnikId)">
+          <div class="student-vrh">
+            <div>
+              <div class="ime">{{ s.student.ime }} {{ s.student.prezime }}</div>
+              <div class="student-info">{{ s.student.brojIndeksa }} · {{ s.grupa }}</div>
+            </div>
+            <app-status-badge [status]="s.status" />
+          </div>
+          @if (s.status !== 'NIJE_PREUZEO') {
+            <div class="student-vreme">
+              Preuzeo {{ s.vremePreuzimanja | date:'HH:mm' }}
+              @if (s.vremePredaje) { · predao {{ s.vremePredaje | date:'HH:mm' }} }
+              · {{ vremeIzrade(s) }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+}

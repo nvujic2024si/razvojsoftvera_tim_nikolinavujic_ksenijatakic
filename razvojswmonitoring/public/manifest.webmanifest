@@ -1,0 +1,17 @@
+{
+  "name": "LMS Monitoring",
+  "short_name": "LMS Monitoring",
+  "description": "Monitoring kolokvijuma i ispita za nastavnike",
+  "lang": "sr",
+  "start_url": "/monitoring",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#362C75",
+  "theme_color": "#2D2466",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

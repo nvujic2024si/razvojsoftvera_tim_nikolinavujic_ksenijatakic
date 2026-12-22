@@ -1,0 +1,26 @@
+{
+  "name": "razvojsweditor",
+  "version": "1.0.0",
+  "description": "Electron + Monaco + React LMS editor za Razvoj softvera",
+  "main": "src/main/index.js",
+  "author": "Nikolina Vujic, Ksenija Takic",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "check": "node --check src/main/index.js && node --check src/main/ipc-handlers.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "monaco-editor": "0.52.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^24.13.3"
+  },
+  "allowScripts": {
+    "electron@45.7.0": true
+  }
+}
